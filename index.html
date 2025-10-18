@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radhuni Restaurant - AI Ordering Assistant</title>
+    <meta name="description" content="Order delicious food from Radhuni Restaurant with our AI assistant" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        --secondary-gradient: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
+        --background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+        --surface: #ffffff;
+        --surface-elevated: #ffffff;
+        --text-primary: #1c1917;
+        --text-secondary: #78716c;
+        --text-tertiary: #a8a29e;
+        --user-message: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+        --bot-message: #f5f5f4;
+        --border-color: #e7e5e4;
+        --input-bg: #fafaf9;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        --shadow-xl: 0 25px 50px -12px rgb(0 0 0 / 0.15);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--background);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+        color: var(--text-primary);
+      }
+
+      .container {
+        width: 100%;
+        max-width: 900px;
+        background: var(--surface);
+        border-radius: 32px;
+        box-shadow: var(--shadow-xl);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        height: 92vh;
+        max-height: 900px;
+        border: 1px solid var(--border-color);
+      }
+
+      .header {
+        background: var(--primary-gradient);
+        padding: 32px 32px 28px;
+        text-align: center;
+        color: white;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: shimmer 15s infinite linear;
+      }
+
+      @keyframes shimmer {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .header-content {
+        position: relative;
+        z-index: 1;
+      }
+
+      .restaurant-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 16px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 32px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+      }
+
+      .header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+      }
+
+      .header p {
+        font-size: 16px;
+        opacity: 0.95;
+        font-weight: 400;
+      }
+
+      .chat-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 32px;
+        background: var(--surface);
+      }
+
+      .message {
+        margin-bottom: 24px;
+        display: flex;
+        animation: messageSlide 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @keyframes messageSlide {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message.bot {
+        justify-content: flex-start;
+      }
+
+      .message.user {
+        justify-content: flex-end;
+      }
+
+      .message-content {
+        max-width: 75%;
+        padding: 16px 20px;
+        border-radius: 20px;
+        word-wrap: break-word;
+        line-height: 1.6;
+        font-size: 15px;
+        white-space: pre-wrap;
+        position: relative;
+      }
+
+      .message.bot .message-content {
+        background: var(--bot-message);
+        color: var(--text-primary);
+        border-bottom-left-radius: 6px;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .message.user .message-content {
+        background: var(--user-message);
+        color: white;
+        border-bottom-right-radius: 6px;
+        box-shadow: var(--shadow-md);
+      }
+
+      .message-image {
+        max-width: 100%;
+        border-radius: 16px;
+        margin-top: 12px;
+        cursor: pointer;
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
+        box-shadow: var(--shadow-md);
+      }
+
+      .message-image:hover {
+        transform: scale(1.02);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .fullscreen-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+      }
+
+      .fullscreen-overlay.active {
+        display: flex;
+      }
+
+      .fullscreen-image {
+        max-width: 95%;
+        max-height: 95%;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .close-fullscreen {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        color: white;
+        font-size: 40px;
+        font-weight: 300;
+        cursor: pointer;
+        z-index: 10000;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.5);
+        border-radius: 50%;
+        transition: all 0.3s;
+      }
+
+      .close-fullscreen:hover {
+        background: rgba(0, 0, 0, 0.8);
+        transform: rotate(90deg);
+      }
+
+      .typing-indicator {
+        display: flex;
+        align-items: center;
+        padding: 16px 20px;
+        background: var(--bot-message);
+        border-radius: 20px;
+        width: fit-content;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .typing-indicator span {
+        height: 10px;
+        width: 10px;
+        background: var(--text-tertiary);
+        border-radius: 50%;
+        display: inline-block;
+        margin: 0 4px;
+        animation: typing 1.4s infinite ease-in-out;
+      }
+
+      .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%, 60%, 100% {
+          transform: translateY(0);
+          opacity: 0.4;
+        }
+        30% {
+          transform: translateY(-10px);
+          opacity: 1;
+        }
+      }
+
+      .quick-actions {
+        padding: 0 32px 20px;
+        background: var(--surface);
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .quick-actions::-webkit-scrollbar {
+        display: none;
+      }
+
+      .quick-action-btn {
+        padding: 12px 20px;
+        background: white;
+        border: 2px solid var(--border-color);
+        border-radius: 24px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--text-primary);
+        white-space: nowrap;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        font-family: inherit;
+      }
+
+      .quick-action-btn:hover {
+        background: var(--primary-gradient);
+        border-color: transparent;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+
+      .input-wrapper {
+        padding: 24px 32px 32px;
+        background: var(--surface);
+      }
+
+      .input-container {
+        display: flex;
+        gap: 12px;
+        background: var(--input-bg);
+        border-radius: 28px;
+        padding: 6px;
+        align-items: center;
+        border: 2px solid var(--border-color);
+        transition: all 0.3s;
+      }
+
+      .input-container:focus-within {
+        border-color: #f97316;
+        box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1);
+      }
+
+      #messageInput {
+        flex: 1;
+        padding: 12px 16px;
+        border: none;
+        background: transparent;
+        border-radius: 24px;
+        font-size: 15px;
+        outline: none;
+        color: var(--text-primary);
+        font-family: inherit;
+      }
+
+      #messageInput::placeholder {
+        color: var(--text-tertiary);
+      }
+
+      #sendButton {
+        background: var(--primary-gradient);
+        border: none;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: var(--shadow-md);
+      }
+
+      #sendButton:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-lg);
+      }
+
+      #sendButton:active:not(:disabled) {
+        transform: scale(0.95);
+      }
+
+      #sendButton:disabled {
+        background: var(--border-color);
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      #sendButton:disabled svg {
+        opacity: 0.5;
+      }
+
+      .welcome-screen {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-secondary);
+      }
+
+      .welcome-logo {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 32px;
+        border-radius: 30px;
+        background: var(--primary-gradient);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-size: 48px;
+        font-weight: 700;
+        box-shadow: var(--shadow-xl);
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .welcome-screen h2 {
+        font-size: 36px;
+        margin-bottom: 16px;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+
+      .welcome-screen p {
+        font-size: 17px;
+        line-height: 1.7;
+        max-width: 500px;
+        margin: 0 auto;
+        color: var(--text-secondary);
+      }
+
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 10px;
+        border: 2px solid var(--surface);
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-tertiary);
+      }
+
+      .error-badge {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        padding: 12px;
+        border-radius: 12px;
+        text-align: center;
+        color: #991b1b;
+        font-weight: 500;
+      }
+
+      .image-fallback {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        padding: 16px;
+        border-radius: 12px;
+        text-align: center;
+        margin-top: 12px;
+      }
+
+      .image-fallback a {
+        color: #f97316;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+      }
+
+      .image-fallback a:hover {
+        color: #ea580c;
+      }
+
+      @media (max-width: 768px) {
+        body { 
+          padding: 0;
+        }
+        
+        .container {
+          height: 100vh;
+          max-height: 100vh;
+          border-radius: 0;
+          border: none;
+        }
+        
+        .header {
+          padding: 24px 20px 20px;
+        }
+        
+        .restaurant-icon {
+          width: 56px;
+          height: 56px;
+          font-size: 28px;
+        }
+        
+        .header h1 {
+          font-size: 26px;
+        }
+
+        .header p {
+          font-size: 14px;
+        }
+        
+        .chat-container {
+          padding: 20px;
+        }
+        
+        .message-content {
+          max-width: 85%;
+          font-size: 14px;
+        }
+
+        .quick-actions {
+          padding: 0 20px 16px;
+        }
+
+        .quick-action-btn {
+          padding: 10px 16px;
+          font-size: 13px;
+        }
+
+        .input-wrapper {
+          padding: 16px 20px 20px;
+        }
+
+        .welcome-screen {
+          padding: 60px 20px;
+        }
+
+        .welcome-logo {
+          width: 80px;
+          height: 80px;
+          font-size: 40px;
+        }
+
+        .welcome-screen h2 {
+          font-size: 28px;
+        }
+
+        .welcome-screen p {
+          font-size: 15px;
+        }
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: linear-gradient(180deg, #1c1917 0%, #0c0a09 100%);
+          --surface: #1c1917;
+          --surface-elevated: #292524;
+          --text-primary: #fafaf9;
+          --text-secondary: #a8a29e;
+          --text-tertiary: #78716c;
+          --bot-message: #292524;
+          --border-color: #44403c;
+          --input-bg: #292524;
+        }
+
+        .container {
+          border-color: var(--border-color);
+        }
+
+        .quick-action-btn {
+          background: var(--surface-elevated);
+          color: var(--text-primary);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="fullscreen-overlay" id="fullscreenOverlay" onclick="closeFullscreen()">
+      <span class="close-fullscreen">&times;</span>
+      <img class="fullscreen-image" id="fullscreenImage" src="" alt="Fullscreen view">
+    </div>
+
+    <div class="container">
+      <div class="header">
+        <div class="header-content">
+          <div class="restaurant-icon">🍽️</div>
+          <h1>Radhuni Restaurant</h1>
+          <p>AI Ordering Assistant</p>
+        </div>
+      </div>
+
+      <div class="chat-container" id="chatContainer">
+        <div class="welcome-screen">
+          <div class="welcome-logo">R</div>
+          <h2>Welcome to Radhuni!</h2>
+          <p>
+            I'm your AI assistant. I can help you explore our delicious menu, check today's specials, or place an order. What would you like today?
+          </p>
+        </div>
+      </div>
+      
+      <div class="quick-actions">
+        <button class="quick-action-btn" onclick="sendQuickMessage('Show menu')">
+          📋 Browse Menu
+        </button>
+        <button class="quick-action-btn" onclick="sendQuickMessage('Show me Biryani')">
+          🍛 Biryani
+        </button>
+        <button class="quick-action-btn" onclick="sendQuickMessage('Show drinks')">
+          🥤 Drinks
+        </button>
+        <button class="quick-action-btn" onclick="sendQuickMessage('Show desserts')">
+          🍰 Desserts
+        </button>
+      </div>
+
+      <div class="input-wrapper">
+        <div class="input-container">
+          <input
+            type="text"
+            id="messageInput"
+            placeholder="Type your message here..."
+            onkeypress="handleKeyPress(event)"
+            autocomplete="off"
+          />
+          <button id="sendButton" onclick="sendMessage()" aria-label="Send message">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3.4 20.4L20.85 12.25L3.4 4.1V10.1L15.35 12.25L3.4 14.4V20.4Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const WEBHOOK_URL = "https://abdullahmeyad.app.n8n.cloud/webhook/0abe8f99-b5df-4665-828c-a5ffea0c2b16";
+
+      function convertImageUrl(url) {
+        if (!url) return null;
+
+        // Convert GitHub blob URLs to raw content URLs
+        if (url.includes("github.com") && url.includes("/blob/")) {
+          url = url
+            .replace("github.com", "raw.githubusercontent.com")
+            .replace("/blob/", "/");
+          console.log("Converted GitHub URL:", url);
+        }
+
+        return url;
+      }
+
+      function addMessage(text, isUser, imageUrl = null) {
+        const chatContainer = document.getElementById("chatContainer");
+        const welcomeScreen = chatContainer.querySelector(".welcome-screen");
+        if (welcomeScreen) {
+          welcomeScreen.remove();
+        }
+
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${isUser ? "user" : "bot"}`;
+
+        const contentDiv = document.createElement("div");
+        contentDiv.className = "message-content";
+
+        if (imageUrl && imageUrl.trim() !== "") {
+          const convertedUrl = convertImageUrl(imageUrl);
+          const img = document.createElement("img");
+          img.src = convertedUrl;
+          img.alt = "Food Image";
+          img.className = "message-image";
+          img.onclick = (e) => {
+            e.stopPropagation();
+            openFullscreen(convertedUrl);
+          };
+
+          img.onerror = () => {
+            console.error("Image failed to load:", convertedUrl);
+            contentDiv.innerHTML = `
+              <div class="image-fallback">
+                <div style="color: #78716c; margin-bottom: 8px;">📷 Image Preview Unavailable</div>
+                <a href="${imageUrl}" target="_blank">Click here to view image</a>
+              </div>
+              ${text ? `<div style="margin-top: 12px;">${text}</div>` : ''}
+            `;
+          };
+
+          contentDiv.appendChild(img);
+          if (text && text.trim() !== "") {
+            const textDiv = document.createElement("div");
+            textDiv.style.marginTop = "12px";
+            textDiv.textContent = text;
+            contentDiv.appendChild(textDiv);
+          }
+        } else {
+          contentDiv.textContent = text;
+        }
+
+        messageDiv.appendChild(contentDiv);
+        chatContainer.appendChild(messageDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+
+      function showTypingIndicator() {
+        const chatContainer = document.getElementById("chatContainer");
+        const typingDiv = document.createElement("div");
+        typingDiv.className = "message bot";
+        typingDiv.innerHTML = `
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        `;
+        typingDiv.id = "typingIndicator";
+        chatContainer.appendChild(typingDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+
+      function hideTypingIndicator() {
+        const typingIndicator = document.getElementById("typingIndicator");
+        if (typingIndicator) {
+          typingIndicator.remove();
+        }
+      }
+
+      async function sendMessage() {
+        const input = document.getElementById("messageInput");
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        addMessage(message, true);
+        input.value = "";
+
+        const sendButton = document.getElementById("sendButton");
+        sendButton.disabled = true;
+
+        showTypingIndicator();
+
+        try {
+          const response = await fetch(WEBHOOK_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              message: {
+                text: message,
+                from: {
+                  id: getUserId(),
+                },
+              },
+            }),
+          });
+
+          hideTypingIndicator();
+
+          if (response.ok) {
+            const responseText = await response.text();
+            let data;
+            
+            try {
+              data = JSON.parse(responseText);
+            } catch (e) {
+              console.error("Failed to parse response:", responseText);
+              addMessage("Received response but couldn't parse it. Please try again.", false);
+              return;
+            }
+            let imageLink = "";
+            let description = "";
+
+            if (Array.isArray(data) && data.length > 0) {
+              const responseData = data[0];
+              imageLink = responseData.imageLink || "";
+              description = responseData.description || responseData.output || "";
+            } else if (data.imageLink !== undefined || data.description !== undefined || data.output !== undefined) {
+              imageLink = data.imageLink || "";
+              description = data.description || data.output || "";
+            } else {
+              description = JSON.stringify(data);
+            }
+
+            if (!description || description.trim() === "") {
+              description = "I received your message but couldn't generate a proper response.";
+            }
+
+            if (imageLink && imageLink.trim() !== "") {
+              addMessage(description, false, imageLink);
+            } else {
+              addMessage(description, false);
+            }
+          } else {
+            let errorText = "Unknown error";
+            try {
+              errorText = await response.text();
+              console.error("Error response:", errorText);
+            } catch (e) {
+              console.error("Failed to read error response");
+            }
+            addMessage(
+              `⚠️ Server error (${response.status}). Please check your n8n workflow and try again.`,
+              false
+            );
+          }
+        } catch (error) {
+          hideTypingIndicator();
+          console.error("Error:", error);
+          addMessage(
+            `⚠️ Connection error. Please check your internet connection and try again.`,
+            false
+          );
+        } finally {
+          sendButton.disabled = false;
+          input.focus();
+        }
+      }
+
+      function sendQuickMessage(message) {
+        document.getElementById("messageInput").value = message;
+        sendMessage();
+      }
+
+      function handleKeyPress(event) {
+        if (event.key === "Enter") {
+          sendMessage();
+        }
+      }
+
+      function getUserId() {
+        const storage = window.sessionStorage || {};
+        let userId = storage.radhuni_user_id;
+        if (!userId) {
+          userId = "web_user_" + Math.random().toString(36).substr(2, 9);
+          storage.radhuni_user_id = userId;
+        }
+        return userId;
+      }
+
+      function openFullscreen(imageSrc) {
+        const overlay = document.getElementById("fullscreenOverlay");
+        const fullscreenImg = document.getElementById("fullscreenImage");
+        fullscreenImg.src = imageSrc;
+        overlay.classList.add("active");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeFullscreen() {
+        const overlay = document.getElementById("fullscreenOverlay");
+        overlay.classList.remove("active");
+        document.body.style.overflow = "";
+      }
+
+      window.addEventListener("load", () => {
+        document.getElementById("messageInput").focus();
+      });
+    </script>
+  </body>
+</html>
